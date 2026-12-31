@@ -1,94 +1,29 @@
-# Kubernetes Flask Deployment
+# Flask on Kubernetes
 
-This project demonstrates containerized application deployment using Docker and Kubernetes.
+A local deployment lab with two Flask replicas. The [Service](service.yaml) selects pods labeled `app: flask-app` and forwards port 5000 to the application. The [Deployment](deployment.yaml) uses a local image with `imagePullPolicy: Never`.
 
-The application is a simple Python Flask web service that is packaged into a Docker container and deployed to a Kubernetes cluster using kubectl.
+## Run with kind
 
----
+Use Docker, kind and kubectl on a development machine. The commands create a dedicated cluster named `flask-lab`. Use an unused cluster name and check your active context first.
 
-## Project Overview
+```sh
+kind create cluster --name flask-lab
+docker build -t flask-k8s-app:latest .
+kind load docker-image flask-k8s-app:latest --name flask-lab
+kubectl --context kind-flask-lab apply -f deployment.yaml -f service.yaml
+kubectl --context kind-flask-lab rollout status deployment/flask-deployment --timeout=120s
+kubectl --context kind-flask-lab get pods -l app=flask-app
+kubectl --context kind-flask-lab port-forward service/flask-service 8080:5000
+```
 
-This project shows how DevOps engineers deploy containerized applications into Kubernetes environments.
+In a second terminal, run `curl -fsS http://127.0.0.1:8080/`. Expect **Kubernetes Deployment Successful**.
 
-The Flask application runs inside Docker containers and Kubernetes manages container orchestration, scaling and networking.
+## Troubleshooting
 
----
+- **ErrImageNeverPull** means the node cannot find the local image. Check the cluster name and image tag, then repeat the image load.
+- **No service endpoints** means you should compare the Service selector with pod labels and check pod readiness.
+- **NodePort unavailable** can reflect the local container network. Port forwarding avoids relying on direct access to node port 30007.
 
-## Project Flow
+Stop port forwarding with Ctrl+C. To remove only the disposable cluster created above, run `kind delete cluster --name flask-lab`.
 
-Developer → Docker Image Build → Kubernetes Deployment → Kubernetes Service → Application Access
-
----
-
-## Technologies Used
-
-- Python
-- Flask
-- Docker
-- Kubernetes
-- kubectl
-- Linux
-
----
-
-## Project Structure
-
-
-kubernetes-flask-deployment
-│
-├── app.py
-├── requirements.txt
-├── Dockerfile
-├── deployment.yaml
-├── service.yaml
-└── README.md
-
-
----
-
-## Kubernetes Deployment
-
-The deployment creates multiple replicas of the application container.
-
-
-kubectl apply -f deployment.yaml
-
-
----
-
-## Kubernetes Service
-
-The service exposes the application using NodePort.
-
-
-kubectl apply -f service.yaml
-
-
----
-
-## Access Application
-
-
-http://localhost:30007
-
-
----
-
-## Learning Outcomes
-
-Through this project I learned:
-
-- Docker containerization
-- Kubernetes deployments
-- Kubernetes services
-- Container orchestration
-- DevOps deployment workflow
-
----
-
-## Author
-
-Christal Selvin
-
-GitHub  
-https://github.com/christalselvin
+[Christal Selvin · DevOps portfolio](https://github.com/christalselvin)
