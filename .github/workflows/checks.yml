@@ -14,10 +14,10 @@ jobs:
           python3 -m unittest -v
           docker build -t flask-k8s-app:latest .
           docker run -d --name smoke -p 127.0.0.1:5000:5000 flask-k8s-app:latest
-          curl --retry 8 --retry-connrefused -fsS http://localhost:5000/ | grep -Fx 'Kubernetes Deployment Successful'
+          curl --retry 8 --retry-all-errors --retry-max-time 75 -fsS http://localhost:5000/ | grep -Fx 'Kubernetes Deployment Successful'
           kind create cluster --name flask-lab
           kind load docker-image flask-k8s-app:latest --name flask-lab
           kubectl apply -f deployment.yaml -f service.yaml
           kubectl rollout status deployment/flask-deployment --timeout=120s
           kubectl port-forward service/flask-service 8080:5000 &
-          curl --retry 8 --retry-connrefused -fsS http://127.0.0.1:8080/ | grep -Fx 'Kubernetes Deployment Successful'
+          curl --retry 8 --retry-all-errors --retry-max-time 75 -fsS http://127.0.0.1:8080/ | grep -Fx 'Kubernetes Deployment Successful'
