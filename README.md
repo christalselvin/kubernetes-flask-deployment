@@ -1,14 +1,12 @@
+![Flask on Kubernetes — a blue ship’s wheel](docs/cover.jpg)
+
 # Flask on Kubernetes
 
 [![Checks](https://github.com/christalselvin/kubernetes-flask-deployment/actions/workflows/checks.yml/badge.svg)](https://github.com/christalselvin/kubernetes-flask-deployment/actions/workflows/checks.yml)
 
 A local deployment lab with two Flask replicas. The [Service](service.yaml) selects pods labeled `app: flask-app` and forwards port 5000 to the application. The [Deployment](deployment.yaml) uses a local image with `imagePullPolicy: Never`.
 
-```mermaid
-flowchart TD
-A[Service] --> B[Flask pod 1]
-A --> C[Flask pod 2]
-```
+![A Kubernetes Service routes each example connection to one of two Flask pods on port 5000.](docs/workflow.svg)
 
 ## Run with kind
 
